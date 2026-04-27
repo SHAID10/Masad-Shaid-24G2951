@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Add Data | PlayerPulse{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Data Collection</span>
+            <h1>Add games and fresh player counts</h1>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <form id="game-form" class="glass-card input-panel">
+            <h2>Add Game</h2>
+            <label>Name <input type="text" name="name" required></label>
+            <label>Genre <input type="text" name="genre" required></label>
+            <label>Platform <input type="text" name="platform" required></label>
+            <label>Publisher <input type="text" name="publisher" required></label>
+            <button class="button button-primary" type="submit">Create Game</button>
+            <p class="form-message" data-form-message="game"></p>
+        </form>
+
+        <form id="stat-form" class="glass-card input-panel">
+            <h2>Add Player Count</h2>
+            <label>
+                Game
+                <select name="game_id" id="stat-game-select" required>
+                    {% for game in games %}
+                    <option value="{{ game.id }}">{{ game.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Player Count <input type="number" min="0" name="player_count" required></label>
+            <label>Recorded At <input type="datetime-local" name="recorded_at" required></label>
+            <button class="button button-primary" type="submit">Save Statistic</button>
+            <p class="form-message" data-form-message="stat"></p>
+        </form>
+    </div>
+</section>
+{% endblock %}
+

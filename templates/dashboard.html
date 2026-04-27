@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PlayerPulse{% endblock %}
+
+{% block content %}
+<section class="section-block dashboard-shell" data-dashboard-root {% if selected_game %}data-initial-game-id="{{ selected_game.id }}"{% endif %}>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Analytics Workspace</span>
+            <h1>Popularity Dashboard</h1>
+        </div>
+        <div class="dashboard-controls glass-card">
+            <div class="control-card">
+                <label for="game-selector">Select game</label>
+                <select id="game-selector">
+                    {% for game in games %}
+                    <option value="{{ game.id }}" {% if selected_game and game.id == selected_game.id %}selected{% endif %}>{{ game.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="control-card">
+                <label for="start-date">Start date</label>
+                <input id="start-date" type="date">
+            </div>
+            <div class="control-card">
+                <label for="end-date">End date</label>
+                <input id="end-date" type="date">
+            </div>
+            <div class="control-card action-card">
+                <span>Range</span>
+                <button id="apply-range" class="button button-primary" type="button">Apply Filter</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="range-summary glass-card">
+        <strong data-range-label>Showing full tracked range</strong>
+        <span data-range-meta>Use the date filter to focus trend analysis.</span>
+    </div>
+
+    <div class="stat-grid">
+        <article class="stat-card glass-card">
+            <span>Average</span>
+            <strong data-stat="average">{{ "{:,.0f}".format(initial_analysis.average) if initial_analysis else 0 }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Maximum</span>
+            <strong data-stat="max">{{ "{:,.0f}".format(initial_analysis.max) if initial_analysis else 0 }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Minimum</span>
+            <strong data-stat="min">{{ "{:,.0f}".format(initial_analysis.min) if initial_analysis else 0 }}</strong>
+        </article>
+        <article class="stat-card glass-card">
+            <span>Trend</span>
+            <strong data-stat="trend">{{ initial_analysis.trend if initial_analysis else "N/A" }}</strong>
+        </article>
+    </div>
+
+    <div class="chart-grid">
+        <section class="glass-card chart-panel">
+            <div class="panel-title">
+                <h2>Trend Over Time</h2>
+                <p>Daily player counts for the selected title.</p>
+            </div>
+            <div class="chart-stage">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </section>
+        <section class="glass-card chart-panel">
+            <div class="panel-title">
+                <h2>Range Comparison</h2>
+                <p>Average player counts across tracked games in the selected window.</p>
+            </div>
+            <div class="chart-stage">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </section>
+    </div>
+</section>
+{% endblock %}

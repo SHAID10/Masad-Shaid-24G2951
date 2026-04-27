@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Overview | PlayerPulse{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Live Market Visibility</span>
+        <h1>Track how the biggest games rise, fall, and hold attention over time.</h1>
+        <p>PlayerPulse gives teams a polished dashboard for player-count analysis, trend watching, and historical comparison across genres and platforms.</p>
+        <div class="hero-actions">
+            <a class="button button-primary" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+            <a class="button button-secondary" href="{{ url_for('add_data') }}">Add New Data</a>
+        </div>
+    </div>
+    <div class="hero-panel glass-card">
+        <div class="panel-glow"></div>
+        <h2>Instant Snapshot</h2>
+        <div class="stat-grid compact">
+            <article class="stat-card">
+                <span>Total Games</span>
+                <strong>{{ summary.total_games }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Total Records</span>
+                <strong>{{ summary.total_records }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Tracked Players</span>
+                <strong>{{ "{:,}".format(summary.tracked_players) }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Latest Update</span>
+                <strong>{{ summary.latest_update[:10] if summary.latest_update else "No data" }}</strong>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Featured Titles</span>
+            <h2>Recently tracked games</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('history') }}">View complete history</a>
+    </div>
+    <div class="game-grid">
+        {% for game in games %}
+        <article class="game-card glass-card">
+            <div class="chip-row">
+                <span class="chip">{{ game.genre }}</span>
+                <span class="chip muted">{{ game.platform }}</span>
+            </div>
+            <h3>{{ game.name }}</h3>
+            <p>{{ game.publisher }}</p>
+            <div class="metric-row">
+                <span>Latest players</span>
+                <strong>{{ "{:,}".format(game.latest_player_count) }}</strong>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+

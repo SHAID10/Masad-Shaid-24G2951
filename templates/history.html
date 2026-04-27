@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}History | PlayerPulse{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Historical Records</span>
+            <h1>Sortable player-count history</h1>
+        </div>
+    </div>
+
+    <div class="filters glass-card">
+        <input id="history-search" type="search" placeholder="Filter by game, genre, or platform">
+        <select id="history-game-filter">
+            <option value="">All games</option>
+            {% for game in games %}
+            <option value="{{ game.name }}">{{ game.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="table-shell glass-card">
+        <table id="history-table">
+            <thead>
+                <tr>
+                    <th data-sort="game_name">Game</th>
+                    <th data-sort="genre">Genre</th>
+                    <th data-sort="platform">Platform</th>
+                    <th data-sort="player_count">Players</th>
+                    <th data-sort="recorded_at">Recorded At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.game_name }}</td>
+                    <td>{{ record.genre }}</td>
+                    <td>{{ record.platform }}</td>
+                    <td data-value="{{ record.player_count }}">{{ "{:,}".format(record.player_count) }}</td>
+                    <td data-value="{{ record.recorded_at }}">{{ record.recorded_at.replace("T", " ")[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
