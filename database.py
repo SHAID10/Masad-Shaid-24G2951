@@ -318,3 +318,66 @@ def get_summary():
             """
         ).fetchone()
         return _normalize_row(summary)
+
+
+def bulk_seed(data):
+    """
+    Efficiently seeds the database with games and their statistics.
+    Expects data to be a list of tuples:
+    [(name, genre, platform, publisher, [(player_count, recorded_at), ...]), ...]
+    """
+    with closing(get_connection()) as connection:
+        cursor = connection.cursor()
+
+        for name, genre, platform, publisher, stats in data:
+            if IS_POSTGRES:
+                # Use ON CONFLICT for Postgres to handle existing games gracefully
+                cursor.execute(
+                    """
+                    INSERT INTO games (name, genre, platform, publisher)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT (name) DO UPDATE SET
+                        genre = EXCLUDED.genre,
+                        platform = EXCLUDED.platform,
+                        publisher = EXCLUDED.publisher
+                    RETURNING id
+                    """,
+                    (name, genre, platform, publisher),
+                )
+                game_id = cursor.fetchone()["id"]
+            else:
+                # Use INSERT OR IGNORE for SQLite
+                cursor.execute(
+                    """
+                    INSERT OR IGNORE INTO games (name, genre, platform, publisher)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (name, genre, platform, publisher),
+                )
+                if cursor.rowcount == 0:
+                    cursor.execute("SELECT id FROM games WHERE name = ?", (name,))
+                    game_id = cursor.fetchone()["id"]
+                else:
+                    game_id = cursor.lastrowid
+
+            # Prepare stats for this game
+            stats_to_insert = [(game_id, count, date) for count, date in stats]
+
+            if IS_POSTGRES:
+                cursor.executemany(
+                    """
+                    INSERT INTO statistics (game_id, player_count, recorded_at)
+                    VALUES (%s, %s, %s)
+                    """,
+                    stats_to_insert,
+                )
+            else:
+                cursor.executemany(
+                    """
+                    INSERT INTO statistics (game_id, player_count, recorded_at)
+                    VALUES (?, ?, ?)
+                    """,
+                    stats_to_insert,
+                )
+
+        connection.commit()

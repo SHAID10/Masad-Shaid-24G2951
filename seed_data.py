@@ -8,6 +8,7 @@ from database import (
     get_latest_stat_for_game,
     init_db,
     reset_db,
+    bulk_seed,
 )
 
 
@@ -79,13 +80,17 @@ def seed():
     end_date = date.today()
     start_date = end_date - timedelta(days=29)
 
+    all_data = []
     for name, genre, platform, publisher, base_count, growth_bias in GAMES:
-        game = add_game(name, genre, platform, publisher)
+        game_stats = []
         for offset in range(30):
             current_day = start_date + timedelta(days=offset)
             recorded_at = datetime.combine(current_day, time(hour=18, minute=0)).isoformat()
             player_count = build_daily_value(base_count, growth_bias, offset)
-            add_stat(game["id"], player_count, recorded_at)
+            game_stats.append((player_count, recorded_at))
+        all_data.append((name, genre, platform, publisher, game_stats))
+
+    bulk_seed(all_data)
 
 
 def append_daily_updates(target_date=None):
