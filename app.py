@@ -21,7 +21,7 @@ app = Flask(__name__)
 
 def ensure_demo_data():
     init_db()
-    if get_summary()["total_games"] == 0:
+    if get_summary()["total_games"] < 10:
         from seed_data import seed
 
         seed()
